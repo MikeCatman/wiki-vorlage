@@ -11,7 +11,17 @@ import os
 import re
 import sys
 
-WIKI = os.environ.get("WIKI_DIR", "/root/wiki")
+def _wiki_dir():
+    env = os.environ.get("WIKI_DIR")
+    if env:
+        return env
+    local = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if os.path.exists(os.path.join(local, "SCHEMA.md")):
+        return local
+    return "/root/wiki"
+
+
+WIKI = _wiki_dir()
 SKIP_DIRS = {".git", ".obsidian", ".obsidian-*", "_archive"}
 META = {"README.md", "SCHEMA.md", "index.md", "log.md", "overview.md", "purpose.md", "atlas.canvas"}
 LINK_RE = re.compile(r"\[\[([^\]]+)\]\]")

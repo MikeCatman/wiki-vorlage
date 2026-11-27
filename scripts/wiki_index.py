@@ -10,7 +10,17 @@ import os
 import re
 import shutil
 
-WIKI = os.environ.get("WIKI_DIR", "/root/wiki")
+def _wiki_dir():
+    env = os.environ.get("WIKI_DIR")
+    if env:
+        return env
+    local = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if os.path.exists(os.path.join(local, "SCHEMA.md")):
+        return local
+    return "/root/wiki"
+
+
+WIKI = _wiki_dir()
 TODAY = datetime.date.today().isoformat()
 LINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
 FOLDERS = ("concepts", "entities", "comparisons", "queries", "references", "reviews")
